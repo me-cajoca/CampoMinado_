@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows.Forms;
 using System.Drawing;
+using System.Deployment.Internal;
 
 namespace CampoMinado
 {
@@ -10,12 +11,12 @@ namespace CampoMinado
         {
             InitializeComponent();
         }
-        public int tamanhoTabuleiro = 5;
+        public int tamanhoTabuleiro = 13;
         public int[,,] mapa;
         public int[,] mapaDemarcado;
 
         public int numeroMarcadores = 0;
-        public int numeroBombas = 1;
+        public int numeroBombas = 50;
         public int bombasDemarcadas = 0;
         
 
@@ -32,12 +33,14 @@ namespace CampoMinado
 
             mapaDemarcado = new int[tamanhoTabuleiro, tamanhoTabuleiro];
             this.Focus();
-            
 
+            int Cod = 0;
+            
             for (int linha = 0; linha < tamanhoTabuleiro; linha++)
             {
                 for (int coluna = 0; coluna < tamanhoTabuleiro; coluna++)
                 {
+                    Cod++;
                     Button btn = new Button();
                     btn.Width = 43;
                     btn.Height = 43;
@@ -47,6 +50,8 @@ namespace CampoMinado
                     btn.Tag = (linha, coluna); // guarda a posição na tag
                     btn.Click += botao_clicado;
                     btn.MouseDown += mouse_click;
+                    btn.Name = Cod.ToString();
+                    
 
                     btn.Font = new Font("Arial", 12, FontStyle.Bold);
 
@@ -95,6 +100,67 @@ namespace CampoMinado
         {
             Button botao = sender as Button;
             var posicao = ((int linha, int coluna))botao.Tag;
+            Console.WriteLine(botao.Name);
+
+            void Verificando(int linha, int coluna)
+            {
+                int contador = 0;
+                int[,] limitador = new int[2, 2];
+                int linhaMax = tamanhoTabuleiro - 1;
+
+
+
+                limitador[0, 1] = -1;
+                limitador[1, 1] = 2;
+                limitador[0, 0] = -1;
+                limitador[1, 0] = 2;
+
+
+                if (posicao.linha == linhaMax || posicao.linha == 0 || posicao.coluna == linhaMax || posicao.coluna == 0)
+                {
+                    switch (posicao.linha)
+                    {
+                        case 0:
+                            limitador[0, 0] = 0;
+                            break;
+                        case int n when n == linhaMax:
+                            limitador[1, 0] = 1;
+                            break;
+                        default:
+                            limitador[0, 0] = -1;
+                            limitador[1, 0] = 2;
+                            break;
+
+                    }
+                    switch (posicao.coluna)
+                    {
+                        case 0:
+                            limitador[0, 1] = 0;
+                            break;
+                        case int n when n == linhaMax:
+
+                            limitador[1, 1] = 1;
+                            break;
+                        default:
+                            limitador[0, 1] = -1;
+                            limitador[1, 1] = 2;
+                            break;
+                    }
+                }
+
+                for (int i = limitador[0, 0]; i < limitador[1, 0]; i++)
+                {
+                    for (int j = limitador[0, 1]; j < limitador[1, 1]; j++)
+                    {
+                        if (mapa[posicao.linha + i, posicao.coluna + j, 0] == 1)
+                        {
+
+                        }
+                    }
+                }
+
+            }
+            
 
             if (!primeiroCLique)
             {
@@ -169,24 +235,13 @@ namespace CampoMinado
                             if (mapa[posicao.linha + i, posicao.coluna + j, 0] == 1)
                             {
                                 contador++;
+                                Verificando(posicao.linha, posicao.coluna);
                             }
                         }
                     }
 
-                    for (int i = limitador[0, 0]; i < limitador[1, 0]; i++)
-                    {
-                        for (int j = limitador[0, 1]; j < limitador[1, 1]; j++)
-                        {
-                            for (int k = 0; k < 2; k++)
-                            {
-                                if (mapa[posicao.linha + i, posicao.coluna + j, 0] == 1)
-                                {
-                                    contador++;
-                                }
-                            }
-                                
-                        }
-                    }
+                    
+
 
                     botao.Text = contador.ToString();
                 }
